@@ -1,3 +1,7 @@
 node_modules/
 .DS_Store
 Thumbs.db
+
+# Local verification / test artifacts
+.playwright-mcp/
+restaurant-picker-verification.png

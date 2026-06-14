@@ -37,4 +37,5 @@ node --test
 ## Credits
 
 Data © OpenStreetMap contributors (Overpass API, Nominatim). Maps by Leaflet.
-Opening-hours parsing by opening_hours.js.
+Opening-hours parsing by opening_hours.js (with its SunCalc and i18next
+dependencies).
