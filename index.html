@@ -56,6 +56,15 @@
     .card .links { margin-top:12px; display:flex; gap:14px; font-size:14px; font-weight:700; }
     .card .links a { color:var(--blue); text-decoration:none; }
     .card .links a:hover { text-decoration:underline; }
+    .card .actions { display:flex; flex-direction:column; gap:8px; margin-top:14px; }
+    .card .actions button { width:100%; padding:11px; font-weight:800; font-size:13px; border-radius:10px; text-transform:uppercase; letter-spacing:.3px; }
+    .card .book { background:var(--yellow); color:#111; border:2px solid #111; box-shadow:3px 3px 0 #111; }
+    .card .book:hover { background:var(--yellow-dark); color:#111; }
+    .card .book:active { transform:translate(2px,2px); box-shadow:1px 1px 0 #111; }
+    .card .schedule { background:#fff; color:var(--blue); border:2px solid var(--blue); }
+    .card .schedule:hover { background:#eaf1ff; color:var(--blue); }
+    .toast { position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(10px); background:#111; color:#fff; font-weight:700; font-size:14px; padding:13px 20px; border-radius:12px; box-shadow:6px 6px 0 rgba(0,0,0,.28); opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease; z-index:9999; max-width:90vw; text-align:center; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
     #map { height:320px; margin-top:20px; border:3px solid #fff; border-radius:16px; box-shadow:var(--crisp); }
     footer { margin-top:32px; color:rgba(255,255,255,.85); font-size:12px; }
     a { color:var(--blue); }
@@ -137,6 +146,8 @@
 
     <footer>Data © OpenStreetMap contributors. Geocoding by Nominatim. Price is an approximate venue-type proxy.</footer>
   </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>

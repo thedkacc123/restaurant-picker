@@ -38,6 +38,15 @@ function hideResults() {
   $("map").hidden = true;
 }
 
+let toastTimer;
+function showToast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+}
+
 async function detectLocation() {
   setLocStatus("Detecting your location…");
   try {
@@ -135,7 +144,11 @@ function renderCards(picks) {
       `<span class="price">${priceLabel(p)}</span></div>` +
       `<div class="meta">${escapeHtml(cuisineLabel(p))} · ${escapeHtml(p.amenity.replace("_", " "))}</div>` +
       `<div class="dist">${formatDistance(p.distanceMeters, state.unit)} away${flag}</div>` +
-      `<div class="links"><a href="${directionsUrl(p)}" target="_blank" rel="noopener">Directions</a>${site}${tel}</div>`;
+      `<div class="links"><a href="${directionsUrl(p)}" target="_blank" rel="noopener">Directions</a>${site}${tel}</div>` +
+      `<div class="actions">` +
+        `<button type="button" class="book" data-name="${escapeHtml(p.name)}">Book now</button>` +
+        `<button type="button" class="schedule" data-name="${escapeHtml(p.name)}">Schedule a ride</button>` +
+      `</div>`;
     wrap.appendChild(card);
   }
 }
@@ -235,6 +248,12 @@ function init() {
   });
   $("surprise").addEventListener("click", run);
   $("shuffle").addEventListener("click", () => { if (state.filtered.length) render(); });
+  $("cards").addEventListener("click", (e) => {
+    const book = e.target.closest(".book");
+    const sched = e.target.closest(".schedule");
+    if (book) showToast(`Booking your Zig ride to ${book.dataset.name}…`);
+    else if (sched) showToast(`Scheduling your Zig ride to ${sched.dataset.name}…`);
+  });
   updateDist();
   detectLocation();
 }
