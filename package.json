@@ -1,0 +1,9 @@
+{
+  "name": "restaurant-picker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Randomly suggest up to 5 nearby restaurants from OpenStreetMap.",
+  "scripts": {
+    "test": "node --test"
+  }
+}
