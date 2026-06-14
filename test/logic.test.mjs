@@ -121,3 +121,26 @@ test("buildOverpassQuery: contains json, radius, coords, amenity regex, out cent
 test("buildOverpassQuery: rounds the radius to an integer", () => {
   assert.match(logic.buildOverpassQuery(0, 0, 1499.7), /around:1500,/);
 });
+
+test("sampleN: returns at most n items", () => {
+  assert.equal(logic.sampleN([1, 2, 3, 4, 5], 3).length, 3);
+  assert.equal(logic.sampleN([1, 2], 5).length, 2);
+});
+test("sampleN: returns the same members with no duplicates when n >= length", () => {
+  const out = logic.sampleN([1, 2, 3, 4, 5], 5);
+  assert.deepEqual([...out].sort((a, b) => a - b), [1, 2, 3, 4, 5]);
+});
+test("sampleN: does not mutate the input array", () => {
+  const input = [1, 2, 3];
+  logic.sampleN(input, 2);
+  assert.deepEqual(input, [1, 2, 3]);
+});
+test("sampleN: uses an injected rng deterministically", () => {
+  let i = 0;
+  const rng = () => [0.99, 0.0, 0.5][i++ % 3];
+  const out = logic.sampleN([10, 20, 30], 2, rng);
+  assert.equal(out.length, 2);
+});
+test("sampleN: empty input returns empty", () => {
+  assert.deepEqual(logic.sampleN([], 3), []);
+});

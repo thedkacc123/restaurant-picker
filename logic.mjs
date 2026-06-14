@@ -86,3 +86,12 @@ export function buildOverpassQuery(lat, lon, radiusMeters) {
 nwr["amenity"~"^(restaurant|fast_food|cafe|bar|pub)$"](around:${r},${lat},${lon});
 out center tags;`;
 }
+
+export function sampleN(list, n, rng = Math.random) {
+  const arr = list.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr.slice(0, n);
+}
