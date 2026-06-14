@@ -79,3 +79,10 @@ export function normalizeElement(el) {
     .filter(Boolean);
   return { id: `${el.type}/${el.id}`, name, amenity: tags.amenity || "", cuisines, lat, lon, tags };
 }
+
+export function buildOverpassQuery(lat, lon, radiusMeters) {
+  const r = Math.round(radiusMeters);
+  return `[out:json][timeout:25];
+nwr["amenity"~"^(restaurant|fast_food|cafe|bar|pub)$"](around:${r},${lat},${lon});
+out center tags;`;
+}

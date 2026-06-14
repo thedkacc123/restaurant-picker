@@ -110,3 +110,14 @@ test("normalizeElement: drops unnamed or coordinate-less elements", () => {
   assert.equal(logic.normalizeElement({ type: "node", id: 3, lat: 1, lon: 2, tags: {} }), null);
   assert.equal(logic.normalizeElement({ type: "node", id: 4, tags: { name: "X" } }), null);
 });
+
+test("buildOverpassQuery: contains json, radius, coords, amenity regex, out center", () => {
+  const q = logic.buildOverpassQuery(51.5, -0.12, 1500);
+  assert.match(q, /\[out:json\]\[timeout:25\];/);
+  assert.match(q, /around:1500,51.5,-0.12/);
+  assert.match(q, /restaurant\|fast_food\|cafe\|bar\|pub/);
+  assert.match(q, /out center tags;/);
+});
+test("buildOverpassQuery: rounds the radius to an integer", () => {
+  assert.match(logic.buildOverpassQuery(0, 0, 1499.7), /around:1500,/);
+});
