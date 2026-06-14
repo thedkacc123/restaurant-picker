@@ -139,7 +139,7 @@ test("sampleN: uses an injected rng deterministically", () => {
   let i = 0;
   const rng = () => [0.99, 0.0, 0.5][i++ % 3];
   const out = logic.sampleN([10, 20, 30], 2, rng);
-  assert.equal(out.length, 2);
+  assert.deepEqual(out, [20, 10]);
 });
 test("sampleN: empty input returns empty", () => {
   assert.deepEqual(logic.sampleN([], 3), []);

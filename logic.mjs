@@ -42,7 +42,7 @@ export const CUISINES = {
   vietnamese: ["vietnamese", "pho"],
   american: ["american", "burger", "steak_house", "bbq", "barbecue"],
   pizza: ["pizza"],
-  coffee: ["coffee_shop", "coffee", "cafe"],
+  coffee: ["coffee_shop", "coffee"],
   dessert: ["dessert", "ice_cream", "bakery", "cake"],
   middle_eastern: ["kebab", "turkish", "lebanese", "falafel", "shawarma"],
   seafood: ["seafood", "fish"],
@@ -90,7 +90,7 @@ out center tags;`;
 export function sampleN(list, n, rng = Math.random) {
   const arr = list.slice();
   for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
+    const j = Math.floor(rng() * (i + 1)) % (i + 1);
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   return arr.slice(0, n);
@@ -100,7 +100,7 @@ export function applyFilters(places, filters) {
   const { priceTiers = [], cuisineKey = "any", diets = [], openNow = false } = filters;
   return places.filter((p) => {
     if (priceTiers.length && !priceTiers.includes(priceTier(p.amenity))) return false;
-    if (cuisineKey && cuisineKey !== "any" && !matchesCuisine(p.cuisines, cuisineKey)) return false;
+    if (!matchesCuisine(p.cuisines, cuisineKey)) return false;
     if (diets.length && !matchesDiet(p.tags, diets)) return false;
     if (openNow && !decideOpenInclusion(p.openState)) return false;
     return true;
