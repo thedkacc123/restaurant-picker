@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Restaurant roulette</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root { --bg:#f7f7f5; --card:#fff; --ink:#1c1c1a; --muted:#6b6b66; --line:#e3e3df; --accent:#1d6fe0; --accent-bg:#e9f1fd; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+    main { max-width:760px; margin:0 auto; padding:24px 16px 48px; }
+    h1 { font-size:24px; font-weight:600; margin:0 0 4px; }
+    .sub { color:var(--muted); margin:0 0 20px; }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; }
+    .loc-row { display:flex; align-items:center; gap:10px; margin-bottom:12px; font-size:14px; color:var(--muted); }
+    .loc-row button { margin-left:auto; }
+    button { font:inherit; padding:6px 12px; border:1px solid var(--line); background:#fff; border-radius:8px; cursor:pointer; }
+    button:hover { border-color:#c9c9c4; }
+    button.active { background:var(--accent-bg); border-color:var(--accent); color:var(--accent); }
+    #address-row { display:flex; gap:8px; margin-bottom:12px; }
+    #address-input { flex:1; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; }
+    .filter-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:12px 0; }
+    .filter-row > label:first-child { min-width:64px; color:var(--muted); font-size:14px; }
+    input[type=range] { flex:1; min-width:140px; }
+    #distance-out { min-width:60px; font-weight:600; }
+    select { padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; font:inherit; }
+    .unit-toggle, .price { display:flex; gap:6px; }
+    .price button { min-width:42px; }
+    .chk { display:flex; align-items:center; gap:6px; font-size:14px; color:var(--ink); }
+    .primary { width:100%; margin-top:6px; padding:11px; font-size:16px; font-weight:600; background:var(--accent); color:#fff; border-color:var(--accent); }
+    .primary:hover { background:#185fc4; }
+    .primary:disabled { opacity:.6; cursor:default; }
+    .status { margin:18px 2px; color:var(--muted); }
+    .results-head { display:flex; align-items:center; margin:22px 2px 12px; }
+    .results-head span { font-weight:600; }
+    .results-head button { margin-left:auto; }
+    .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+    .card-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+    .card .name { font-weight:600; }
+    .card .price { font-weight:600; color:var(--muted); }
+    .card .meta { color:var(--muted); font-size:14px; margin-top:3px; }
+    .card .dist { font-size:14px; margin-top:8px; color:var(--muted); }
+    .card .closed { color:#c0392b; }
+    .card .unknown { color:#b8860b; }
+    .card .links { margin-top:10px; display:flex; gap:14px; font-size:14px; }
+    .card .links a { color:var(--accent); text-decoration:none; }
+    #map { height:300px; margin-top:18px; border:1px solid var(--line); border-radius:12px; }
+    footer { margin-top:28px; color:var(--muted); font-size:12px; }
+    a { color:var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Restaurant roulette</h1>
+    <p class="sub">Can't decide? Get up to 5 random picks near you.</p>
+
+    <section class="panel">
+      <div class="loc-row">
+        <span id="loc-status">Detecting your location…</span>
+        <button id="use-address" type="button">Enter address instead</button>
+      </div>
+      <div id="address-row" hidden>
+        <input id="address-input" type="text" placeholder="Type an address or area">
+        <button id="address-go" type="button">Find</button>
+      </div>
+
+      <div class="filter-row">
+        <label for="distance">Distance</label>
+        <input id="distance" type="range" min="0.5" max="10" step="0.5" value="2">
+        <span id="distance-out">2.0 km</span>
+        <div class="unit-toggle">
+          <button id="unit-km" class="active" type="button">km</button>
+          <button id="unit-mi" type="button">mi</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <label for="cuisine">Cuisine</label>
+        <select id="cuisine">
+          <option value="any">Any cuisine</option>
+          <option value="italian">Italian</option>
+          <option value="japanese">Japanese</option>
+          <option value="chinese">Chinese</option>
+          <option value="indian">Indian</option>
+          <option value="mexican">Mexican</option>
+          <option value="thai">Thai</option>
+          <option value="korean">Korean</option>
+          <option value="vietnamese">Vietnamese</option>
+          <option value="american">American / Burger</option>
+          <option value="pizza">Pizza</option>
+          <option value="coffee">Coffee / Café</option>
+          <option value="dessert">Dessert / Bakery</option>
+          <option value="middle_eastern">Middle Eastern</option>
+          <option value="seafood">Seafood</option>
+        </select>
+        <label>Price</label>
+        <div id="price" class="price">
+          <button data-tier="1" type="button">$</button>
+          <button data-tier="2" type="button">$$</button>
+          <button data-tier="3" type="button">$$$</button>
+          <button data-tier="4" type="button">$$$$</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <label>Options</label>
+        <label class="chk"><input type="checkbox" id="open-now"> Open now</label>
+        <label class="chk"><input type="checkbox" id="diet-vegetarian"> Vegetarian</label>
+        <label class="chk"><input type="checkbox" id="diet-vegan"> Vegan</label>
+        <label class="chk"><input type="checkbox" id="diet-halal"> Halal</label>
+      </div>
+
+      <button id="surprise" class="primary" type="button">Surprise me</button>
+    </section>
+
+    <div id="status" class="status" hidden></div>
+
+    <section id="results-head" class="results-head" hidden>
+      <span id="results-count"></span>
+      <button id="shuffle" type="button">Shuffle again</button>
+    </section>
+
+    <section id="cards" class="cards"></section>
+    <div id="map" hidden></div>
+
+    <footer>Data © OpenStreetMap contributors. Geocoding by Nominatim. Price is an approximate venue-type proxy.</footer>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/opening_hours@3.8.0/build/opening_hours.min.js"></script>
+  <script type="module" src="ui.mjs"></script>
+</body>
+</html>
