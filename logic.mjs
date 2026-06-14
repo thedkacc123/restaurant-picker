@@ -95,3 +95,14 @@ export function sampleN(list, n, rng = Math.random) {
   }
   return arr.slice(0, n);
 }
+
+export function applyFilters(places, filters) {
+  const { priceTiers = [], cuisineKey = "any", diets = [], openNow = false } = filters;
+  return places.filter((p) => {
+    if (priceTiers.length && !priceTiers.includes(priceTier(p.amenity))) return false;
+    if (cuisineKey && cuisineKey !== "any" && !matchesCuisine(p.cuisines, cuisineKey)) return false;
+    if (diets.length && !matchesDiet(p.tags, diets)) return false;
+    if (openNow && !decideOpenInclusion(p.openState)) return false;
+    return true;
+  });
+}

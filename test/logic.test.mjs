@@ -144,3 +144,34 @@ test("sampleN: uses an injected rng deterministically", () => {
 test("sampleN: empty input returns empty", () => {
   assert.deepEqual(logic.sampleN([], 3), []);
 });
+
+const fixturePlaces = [
+  { name: "FF", amenity: "fast_food", cuisines: ["burger"], tags: {}, openState: true },
+  { name: "Caf", amenity: "cafe", cuisines: ["coffee_shop"], tags: {}, openState: null },
+  { name: "Res", amenity: "restaurant", cuisines: ["italian"], tags: { "diet:vegan": "yes" }, openState: false },
+  { name: "Bar", amenity: "bar", cuisines: [], tags: {}, openState: true },
+];
+
+test("applyFilters: empty filters returns everything", () => {
+  assert.equal(logic.applyFilters(fixturePlaces, {}).length, 4);
+});
+test("applyFilters: price tiers", () => {
+  const out = logic.applyFilters(fixturePlaces, { priceTiers: [1, 2] });
+  assert.deepEqual(out.map((p) => p.name), ["FF", "Caf"]);
+});
+test("applyFilters: cuisine", () => {
+  const out = logic.applyFilters(fixturePlaces, { cuisineKey: "italian" });
+  assert.deepEqual(out.map((p) => p.name), ["Res"]);
+});
+test("applyFilters: diet", () => {
+  const out = logic.applyFilters(fixturePlaces, { diets: ["vegan"] });
+  assert.deepEqual(out.map((p) => p.name), ["Res"]);
+});
+test("applyFilters: open now drops only confirmed-closed", () => {
+  const out = logic.applyFilters(fixturePlaces, { openNow: true });
+  assert.deepEqual(out.map((p) => p.name), ["FF", "Caf", "Bar"]);
+});
+test("applyFilters: combined filters", () => {
+  const out = logic.applyFilters(fixturePlaces, { priceTiers: [1], cuisineKey: "any", openNow: true });
+  assert.deepEqual(out.map((p) => p.name), ["FF"]);
+});
