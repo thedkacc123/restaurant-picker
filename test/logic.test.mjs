@@ -13,3 +13,16 @@ test("haversineMeters: known short distance within tolerance", () => {
   const d = logic.haversineMeters(a, b);
   assert.ok(d > 400 && d < 800, `expected ~600m, got ${d}`);
 });
+
+test("formatDistance: metres under 1km", () => {
+  assert.equal(logic.formatDistance(650, "km"), "650 m");
+});
+test("formatDistance: km to one decimal", () => {
+  assert.equal(logic.formatDistance(1430, "km"), "1.4 km");
+});
+test("formatDistance: miles to one decimal", () => {
+  assert.equal(logic.formatDistance(1609.344, "mi"), "1.0 mi");
+});
+test("formatDistance: short miles fall back to feet", () => {
+  assert.equal(logic.formatDistance(30, "mi"), "98 ft");
+});
