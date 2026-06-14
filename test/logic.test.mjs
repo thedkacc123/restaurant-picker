@@ -43,3 +43,19 @@ test("directionsUrl builds a Google Maps directions url from coords", () => {
     "https://www.google.com/maps/dir/?api=1&destination=1.23,4.56"
   );
 });
+
+test("matchesCuisine: 'any' (or empty) matches everything", () => {
+  assert.equal(logic.matchesCuisine([], "any"), true);
+  assert.equal(logic.matchesCuisine(["sushi"], "any"), true);
+  assert.equal(logic.matchesCuisine(["sushi"], ""), true);
+});
+test("matchesCuisine: token hit including substring", () => {
+  assert.equal(logic.matchesCuisine(["italian", "pizza"], "italian"), true);
+  assert.equal(logic.matchesCuisine(["coffee_shop"], "coffee"), true);
+});
+test("matchesCuisine: miss", () => {
+  assert.equal(logic.matchesCuisine(["thai"], "italian"), false);
+});
+test("matchesCuisine: empty cuisines never matches a specific key", () => {
+  assert.equal(logic.matchesCuisine([], "italian"), false);
+});

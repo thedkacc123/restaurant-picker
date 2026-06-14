@@ -30,3 +30,26 @@ export function priceTier(amenity) {
 export function directionsUrl(place) {
   return `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`;
 }
+
+export const CUISINES = {
+  italian: ["italian", "pizza", "pasta"],
+  japanese: ["japanese", "sushi", "ramen"],
+  chinese: ["chinese", "dim_sum"],
+  indian: ["indian"],
+  mexican: ["mexican", "tex-mex", "taco", "burrito"],
+  thai: ["thai"],
+  korean: ["korean"],
+  vietnamese: ["vietnamese", "pho"],
+  american: ["american", "burger", "steak_house", "bbq", "barbecue"],
+  pizza: ["pizza"],
+  coffee: ["coffee_shop", "coffee", "cafe"],
+  dessert: ["dessert", "ice_cream", "bakery", "cake"],
+  middle_eastern: ["kebab", "turkish", "lebanese", "falafel", "shawarma"],
+  seafood: ["seafood", "fish"],
+};
+
+export function matchesCuisine(cuisines, key) {
+  if (!key || key === "any") return true;
+  const tokens = CUISINES[key] || [key];
+  return tokens.some((t) => cuisines.some((c) => c.includes(t)));
+}
