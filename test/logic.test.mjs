@@ -26,3 +26,20 @@ test("formatDistance: miles to one decimal", () => {
 test("formatDistance: short miles fall back to feet", () => {
   assert.equal(logic.formatDistance(30, "mi"), "98 ft");
 });
+
+test("priceTier maps amenities to tiers", () => {
+  assert.equal(logic.priceTier("fast_food"), 1);
+  assert.equal(logic.priceTier("cafe"), 2);
+  assert.equal(logic.priceTier("restaurant"), 3);
+  assert.equal(logic.priceTier("bar"), 4);
+  assert.equal(logic.priceTier("pub"), 4);
+});
+test("priceTier defaults unknown amenity to 3", () => {
+  assert.equal(logic.priceTier("food_court"), 3);
+});
+test("directionsUrl builds a Google Maps directions url from coords", () => {
+  assert.equal(
+    logic.directionsUrl({ lat: 1.23, lon: 4.56 }),
+    "https://www.google.com/maps/dir/?api=1&destination=1.23,4.56"
+  );
+});

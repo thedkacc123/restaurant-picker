@@ -20,3 +20,13 @@ export function formatDistance(meters, unit) {
   if (meters < 1000) return `${Math.round(meters)} m`;
   return `${(meters / 1000).toFixed(1)} km`;
 }
+
+export const PRICE_TIERS = { fast_food: 1, cafe: 2, restaurant: 3, bar: 4, pub: 4 };
+
+export function priceTier(amenity) {
+  return PRICE_TIERS[amenity] ?? 3;
+}
+
+export function directionsUrl(place) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`;
+}
