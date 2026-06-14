@@ -120,7 +120,7 @@ OSM's free-form, semicolon-separated, lowercase `cuisine` tag.
 | Vietnamese       | vietnamese, pho |
 | American / Burger| american, burger, steak_house, bbq, barbecue |
 | Pizza            | pizza |
-| Coffee / Café    | coffee_shop, coffee, cafe |
+| Coffee / Café    | coffee_shop, coffee |
 | Dessert / Bakery | dessert, ice_cream, bakery, cake |
 | Middle Eastern   | kebab, turkish, lebanese, falafel, shawarma |
 | Seafood          | seafood, fish |
