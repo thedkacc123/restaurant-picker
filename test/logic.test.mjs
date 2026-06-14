@@ -59,3 +59,28 @@ test("matchesCuisine: miss", () => {
 test("matchesCuisine: empty cuisines never matches a specific key", () => {
   assert.equal(logic.matchesCuisine([], "italian"), false);
 });
+
+test("matchesDiet: empty selection matches all", () => {
+  assert.equal(logic.matchesDiet({}, []), true);
+});
+test("matchesDiet: 'yes' or 'only' counts as a match", () => {
+  assert.equal(logic.matchesDiet({ "diet:vegan": "yes" }, ["vegan"]), true);
+  assert.equal(logic.matchesDiet({ "diet:vegan": "only" }, ["vegan"]), true);
+});
+test("matchesDiet: missing or 'no' fails", () => {
+  assert.equal(logic.matchesDiet({}, ["vegan"]), false);
+  assert.equal(logic.matchesDiet({ "diet:vegan": "no" }, ["vegan"]), false);
+});
+test("matchesDiet: requires ALL selected diets", () => {
+  assert.equal(logic.matchesDiet({ "diet:vegan": "yes" }, ["vegan", "halal"]), false);
+  assert.equal(
+    logic.matchesDiet({ "diet:vegan": "yes", "diet:halal": "yes" }, ["vegan", "halal"]),
+    true
+  );
+});
+test("decideOpenInclusion: include open and unknown, drop confirmed-closed", () => {
+  assert.equal(logic.decideOpenInclusion(true), true);
+  assert.equal(logic.decideOpenInclusion(null), true);
+  assert.equal(logic.decideOpenInclusion(undefined), true);
+  assert.equal(logic.decideOpenInclusion(false), false);
+});

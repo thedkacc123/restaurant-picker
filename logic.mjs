@@ -53,3 +53,14 @@ export function matchesCuisine(cuisines, key) {
   const tokens = CUISINES[key] || [key];
   return tokens.some((t) => cuisines.some((c) => c.includes(t)));
 }
+
+export function matchesDiet(tags, diets) {
+  return diets.every((d) => {
+    const v = tags[`diet:${d}`];
+    return v === "yes" || v === "only";
+  });
+}
+
+export function decideOpenInclusion(isOpenResult) {
+  return isOpenResult !== false;
+}
