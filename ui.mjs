@@ -14,6 +14,14 @@ const $ = (id) => document.getElementById(id);
 const escapeHtml = (s) =>
   String(s).replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeHref = (raw) => {
+  try {
+    const u = new URL(raw);
+    return u.protocol === "http:" || u.protocol === "https:" ? raw : null;
+  } catch {
+    return null;
+  }
+};
 
 function setLocStatus(t) { $("loc-status").textContent = t; }
 function showStatus(t, loading) {
@@ -51,6 +59,7 @@ async function geocode(query) {
     "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
     encodeURIComponent(query);
   const r = await fetch(url, { headers: { Accept: "application/json" } });
+  if (!r.ok) throw new Error("Nominatim " + r.status);
   const data = await r.json();
   if (!data.length) throw new Error("not found");
   return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
@@ -112,8 +121,9 @@ function renderCards(picks) {
     let flag = "";
     if (p.openState === false) flag = ' <span class="closed">closed now</span>';
     else if (p.openState === null && openNow) flag = ' <span class="unknown">hours unknown</span>';
-    const site = p.tags.website
-      ? ` <a href="${escapeHtml(p.tags.website)}" target="_blank" rel="noopener">Website</a>`
+    const websiteHref = safeHref(p.tags.website);
+    const site = websiteHref
+      ? ` <a href="${escapeHtml(websiteHref)}" target="_blank" rel="noopener">Website</a>`
       : "";
     const phone = p.tags.phone || p.tags["contact:phone"];
     const tel = phone ? ` <a href="tel:${escapeHtml(phone)}">Call</a>` : "";
@@ -216,7 +226,8 @@ function init() {
     try {
       state.location = await geocode(q);
       setLocStatus(`Using: ${q}`);
-      run();
+      $("address-row").hidden = true;
+      await run();
     } catch {
       setLocStatus("Address not found — try another.");
     }
