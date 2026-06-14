@@ -84,3 +84,29 @@ test("decideOpenInclusion: include open and unknown, drop confirmed-closed", () 
   assert.equal(logic.decideOpenInclusion(undefined), true);
   assert.equal(logic.decideOpenInclusion(false), false);
 });
+
+test("normalizeElement: node with tags", () => {
+  const el = {
+    type: "node", id: 1, lat: 51.5, lon: -0.1,
+    tags: { name: "Pizza Place", amenity: "restaurant", cuisine: "Italian;Pizza" },
+  };
+  const n = logic.normalizeElement(el);
+  assert.equal(n.id, "node/1");
+  assert.equal(n.name, "Pizza Place");
+  assert.equal(n.amenity, "restaurant");
+  assert.deepEqual(n.cuisines, ["italian", "pizza"]);
+  assert.equal(n.lat, 51.5);
+  assert.equal(n.lon, -0.1);
+});
+test("normalizeElement: way uses center and tolerates missing cuisine", () => {
+  const el = { type: "way", id: 2, center: { lat: 1, lon: 2 }, tags: { name: "Cafe", amenity: "cafe" } };
+  const n = logic.normalizeElement(el);
+  assert.equal(n.id, "way/2");
+  assert.equal(n.lat, 1);
+  assert.equal(n.lon, 2);
+  assert.deepEqual(n.cuisines, []);
+});
+test("normalizeElement: drops unnamed or coordinate-less elements", () => {
+  assert.equal(logic.normalizeElement({ type: "node", id: 3, lat: 1, lon: 2, tags: {} }), null);
+  assert.equal(logic.normalizeElement({ type: "node", id: 4, tags: { name: "X" } }), null);
+});

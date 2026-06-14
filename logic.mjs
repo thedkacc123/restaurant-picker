@@ -64,3 +64,18 @@ export function matchesDiet(tags, diets) {
 export function decideOpenInclusion(isOpenResult) {
   return isOpenResult !== false;
 }
+
+export function normalizeElement(el) {
+  const tags = el.tags || {};
+  const name = tags.name;
+  if (!name) return null;
+  const lat = el.lat ?? el.center?.lat;
+  const lon = el.lon ?? el.center?.lon;
+  if (lat == null || lon == null) return null;
+  const cuisines = (tags.cuisine || "")
+    .toLowerCase()
+    .split(";")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return { id: `${el.type}/${el.id}`, name, amenity: tags.amenity || "", cuisines, lat, lon, tags };
+}
